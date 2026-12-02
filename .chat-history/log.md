@@ -39,3 +39,21 @@ Add tests: rfq_02_clearwater.pdf gives 6 rows and customer C1007; rfq_03_tricoun
 "
 - assistant_response_summary: "Added extract_tables.py (extract_rows returning (rows, non_item_rows), header synonym matching; document_text helper), customers.py (find_customer, earliest match wins) and tests/test_extract_tables.py. Ran pytest on the whole suite."
 - files_affected: "quote_desk/extract_tables.py, quote_desk/customers.py, tests/test_extract_tables.py"
+
+---
+- timestamp: "2026-12-02T18:49:06-05:00"
+- user_prompt: "<pasted_content>
+Create quote_desk/extract_text.py with extract_text_rfq(text) that returns the same row dicts as the table extractor plus a flags list per row. Use the Anthropic SDK; load ANTHROPIC_API_KEY and ANTHROPIC_MODEL from .env with python-dotenv.
+The system prompt must tell the model:
+1) Return JSON only, in this shape: {\"items\": [{\"as_written\": str, \"part_number\": str or null, \"description\": str, \"quantity\": int or null, \"unit\": str or null, \"changed_in_thread\": bool}], \"non_item_rows\": [str]}
+2) One item per product in the customer's FINAL request. In a forwarded email chain, apply changes made in later replies and set changed_in_thread to true for those items.
+3) Copy as_written verbatim from the text (the original line).
+4) Use null for anything not explicitly stated. Example: \"a few boxes\" means quantity null. Never guess.
+5) Never output prices. Signatures, greetings and delivery notes are not items.
+After the call: parse and validate the JSON; turn changed_in_thread into the flag \"changed_in_thread\"; check that each as_written appears in the source text (ignoring case and extra whitespace) and add the flag \"not_in_source\" if it doesn't.
+Error handling: if the key is missing, the API call fails, or the JSON is invalid, fall back to a simple regex parser for lines like \"- 20 ea X\", \"X x 3\", \"X qty 24\", and add the flag \"fallback_parser\" to every row it returns.
+Tests must mock the Anthropic client (no network calls) and must not contain real or long fake API keys; use a short value like \"test\" if you need one.
+</pasted_content>
+"
+- assistant_response_summary: "Added extract_text.py (extract_text_rfq returning (rows, non_item_rows); SYSTEM_PROMPT, pydantic reply validation, flags changed_in_thread/not_in_source/fallback_parser, regex fallback for missing settings, API errors, bad JSON, non-end_turn stop) and tests/test_extract_text.py with a mocked client. 14 tests pass. No live API call made. Ran fallback parser on rfq 01/05/06 and reported its limits."
+- files_affected: "quote_desk/extract_text.py, tests/test_extract_text.py"
