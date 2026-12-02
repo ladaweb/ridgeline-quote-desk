@@ -9,3 +9,16 @@
 - user_prompt: "\"Change one rule in CLAUDE.md: log user_prompt verbatim, no matter how long. The only exception is the first message (the logging setup prompt), which can stay shortened. Still replace secrets with ***.\""
 - assistant_response_summary: "Edited the user_prompt rule in CLAUDE.md: prompts are now logged verbatim and in full regardless of length (pasted material included, no shortening or paraphrasing); only the first log entry (logging setup prompt) may stay shortened; secrets still replaced with ***. First entry left unchanged."
 - files_affected: "CLAUDE.md"
+
+---
+- timestamp: "2026-12-02T18:41:30-05:00"
+- user_prompt: "<pasted_content>
+Read data/answer_key/rfq_01_email.json and the headers of the CSV files in data/. Create a Python package quote_desk/ with:
+- schema.py: Pydantic models. LineItem fields: line (int), as_written (non-empty str), quantity (int or None), unit (str or None), ridgeline_part_number (str or None), match_method (one of \"ridgeline_part_number\", \"cross_reference\", \"description\", \"llm\", or None), confidence (float between 0 and 1), needs_review (bool), flags (list of str), note (str or None). RFQDraft fields: rfq_id, customer_id (str or None), customer_name (str or None), lines (non-empty list of LineItem), non_item_rows (list of str).
+- catalog.py: load data/products.csv, data/cross_reference.csv and data/customers.csv into simple dicts/lists.
+- tests/test_schema.py: a valid line passes; confidence 1.5 fails; an unknown match_method fails; an empty as_written fails.
+Rules: the pipeline must never read data/answer_key (only evaluate.py will, later). No prices anywhere in the output models. Keep it small and readable.
+</pasted_content>
+"
+- assistant_response_summary: "Created quote_desk package: schema.py (LineItem, RFQDraft, MatchMethod; extra=forbid so price fields are rejected), catalog.py (load_products, load_cross_reference as part number -> list of rows, load_customers), tests/test_schema.py, pytest.ini. 4 tests pass. Noted duplicate competitor part number NF-610338 in cross_reference.csv. Catalog does not read data/answer_key."
+- files_affected: "quote_desk/__init__.py, quote_desk/schema.py, quote_desk/catalog.py, tests/test_schema.py, pytest.ini"
