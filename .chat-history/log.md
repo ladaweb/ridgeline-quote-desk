@@ -22,3 +22,20 @@ Rules: the pipeline must never read data/answer_key (only evaluate.py will, late
 "
 - assistant_response_summary: "Created quote_desk package: schema.py (LineItem, RFQDraft, MatchMethod; extra=forbid so price fields are rejected), catalog.py (load_products, load_cross_reference as part number -> list of rows, load_customers), tests/test_schema.py, pytest.ini. 4 tests pass. Noted duplicate competitor part number NF-610338 in cross_reference.csv. Catalog does not read data/answer_key."
 - files_affected: "quote_desk/__init__.py, quote_desk/schema.py, quote_desk/catalog.py, tests/test_schema.py, pytest.ini"
+
+---
+- timestamp: "2026-12-02T18:45:07-05:00"
+- user_prompt: "<pasted_content>
+Create quote_desk/extract_tables.py with a function that extracts rows from .pdf (pdfplumber extract_tables) and .xlsx (openpyxl). Find the header row by matching header synonyms, never by fixed cell positions:
+- part number: \"item #\", \"supplier part #\", \"part #\", \"part\"
+- description: \"desc\", \"desc.\", \"description\"
+- quantity: \"qty\", \"quantity\"
+- unit: \"uom\", \"unit\"
+- notes: \"notes\"
+Return a list of row dicts: part_number, description, quantity, unit, notes, as_written (part number and description joined with a space, skipping empty parts), refers_to_previous (True if the description starts with \"same as above\"). Rows with no quantity and no part number go to a separate non_item_rows list instead.
+Also add a find_customer(text, customers) helper in quote_desk/customers.py: match customers.csv names against the document text case-insensitively, also comparing with spaces and punctuation removed (so \"granitepeakmining\" matches \"Granite Peak Mining\"). Return (customer_id, customer_name) or (None, None).
+Add tests: rfq_02_clearwater.pdf gives 6 rows and customer C1007; rfq_03_tricounty.xlsx gives 8 rows, 1 non-item row, customer C1010, and row 3 has refers_to_previous=True.
+</pasted_content>
+"
+- assistant_response_summary: "Added extract_tables.py (extract_rows returning (rows, non_item_rows), header synonym matching; document_text helper), customers.py (find_customer, earliest match wins) and tests/test_extract_tables.py. Ran pytest on the whole suite."
+- files_affected: "quote_desk/extract_tables.py, quote_desk/customers.py, tests/test_extract_tables.py"
