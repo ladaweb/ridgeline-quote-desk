@@ -36,9 +36,10 @@ response, using exactly this format:
   questions, one-line answers, failed attempts, and "commit and push" requests.
 - **assistant_response_summary**: concise but specific. Name the functions,
   classes, endpoints, files, commands or key decisions involved.
-- **user_prompt**: record the user's prompt as written. If it is very long
-  (e.g. a pasted document), keep the user's own words verbatim and condense the
-  pasted material to a short description in square brackets.
+- **user_prompt**: record the user's prompt verbatim, in full, no matter how
+  long (including any pasted material). Do not shorten, paraphrase or summarize
+  it. The only exception is the first log entry (the logging setup prompt),
+  which may stay shortened as it is. Secrets are still replaced with `***`.
 - Escape any double quotes inside a field value as `\"` so each field stays a
   single quoted string.
 - **Never write secrets to the log.** Replace API keys, tokens, passwords,
