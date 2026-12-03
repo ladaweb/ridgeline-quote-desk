@@ -73,3 +73,19 @@ Tests: \"6204-2RS bearings\" -> RL171482 (not a 6205); '1/2-13 x 2\" grade 8 hex
 "
 - assistant_response_summary: "Added match.py (match_row: cross-reference, RL number, earlier-order reference, description with spec tokens + rapidfuzz, not_carried), load_catalog() in catalog.py, tests/test_match.py. Added normalization for plurals, glued HP, hyphenated words, trailing box/case quantities; tightened prefix match to token boundaries; discontinued replacement applied to all methods. Reported remaining gaps (check thickness note, o-ring dash numbers)."
 - files_affected: "quote_desk/match.py, quote_desk/catalog.py, tests/test_match.py"
+
+---
+- timestamp: "2026-12-02T19:05:09-05:00"
+- user_prompt: "<pasted_content>
+Create quote_desk/config.py with REVIEW_THRESHOLD = 0.8, and quote_desk/run.py (run with: python -m quote_desk.run). For each file in data/rfqs:
+- .pdf/.xlsx -> extract_tables; .txt -> extract_text_rfq; .png/.jpg -> stub.
+- Stub = one line: as_written \"entire RFQ\", quantity null, unit null, ridgeline_part_number null, match_method null, confidence 0.0, needs_review true, flags [\"stub\"], note \"photo source: needs OCR or a vision model\".
+- Match every row (pass the previous row for refers_to_previous), number lines 1..n in RFQ order, and set needs_review = confidence < REVIEW_THRESHOLD or any flags.
+- Validate with the RFQDraft model and write outputs/<file name without extension>.json with rfq_id (= file name without extension), customer_id, customer_name, lines, non_item_rows. Do not write extra keys.
+- Wrap each RFQ in try/except: on failure, write a single line with flag \"extraction_failed\", needs_review true, and the error in note, then continue with the next file.
+- Print one summary line per RFQ: total lines, auto-accepted, needs review.
+No prices anywhere.
+</pasted_content>
+"
+- assistant_response_summary: "Added config.py (REVIEW_THRESHOLD=0.8), run.py (draft_rfq, run, stub/extraction_failed placeholder, summary lines) and tests/test_run.py; 28 tests pass. Verified offline with empty API key, output to scratchpad only; repo outputs/ not yet generated and no live API call made."
+- files_affected: "quote_desk/config.py, quote_desk/run.py, tests/test_run.py"
