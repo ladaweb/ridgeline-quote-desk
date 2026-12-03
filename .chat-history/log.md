@@ -57,3 +57,19 @@ Tests must mock the Anthropic client (no network calls) and must not contain rea
 "
 - assistant_response_summary: "Added extract_text.py (extract_text_rfq returning (rows, non_item_rows); SYSTEM_PROMPT, pydantic reply validation, flags changed_in_thread/not_in_source/fallback_parser, regex fallback for missing settings, API errors, bad JSON, non-end_turn stop) and tests/test_extract_text.py with a mocked client. 14 tests pass. No live API call made. Ran fallback parser on rfq 01/05/06 and reported its limits."
 - files_affected: "quote_desk/extract_text.py, tests/test_extract_text.py"
+
+---
+- timestamp: "2026-12-02T19:00:29-05:00"
+- user_prompt: "<pasted_content>
+Create quote_desk/match.py with match_row(row, catalog, previous_row=None) that returns ridgeline_part_number, match_method, confidence, flags, note and unit. Match on part_number and description, never on the quantity. Order:
+1) Cross-reference FIRST: normalize part numbers (uppercase, remove spaces and dashes) and look them up in cross_reference.csv. One clean target: method \"cross_reference\", confidence 0.95. If the cross-reference note says \"close sub\" or \"pkg qty differs\", or the competitor number maps to 2+ different RL numbers: confidence 0.6 and flag \"xref_uncertain\". If the target product's status is discontinued, use its replaced_by part, add flag \"discontinued_replaced\" and a note like \"RL150432 is discontinued; substituted RL120374\".
+2) Ridgeline number: if the text contains an RL number that exists in products.csv: method \"ridgeline_part_number\", confidence 0.99.
+3) Reference to an earlier order (\"last order\", \"the usual\", \"as before\"): no match, flag \"needs_human_review\", note explaining why.
+4) Description fallback: normalize (lowercase; 2\" -> 2 in; gr5/gr 5 -> grade 5; 1 1/2 -> 1-1/2; # -> lb). Spec tokens = tokens containing a digit. Candidates = products whose normalized description contains every spec token, either as a whole token or as the start of a token (so 3/8 matches 3/8-16). Rank candidates with rapidfuzz token_set_ratio. confidence = best score / 100, minus 0.2 if the second-best score is within 5 points. If there are no candidates or the best score is below 60: no match. If refers_to_previous is True, combine the previous row's description with this row's size before matching. Method \"description\".
+5) No match: part None, method None, confidence 0.0, flag \"not_carried\".
+Unit: if matched, use the product's catalog unit. Otherwise map ea/each -> EA, box/boxes -> BX, case/cases -> CS, pair -> PR, pail -> EA.
+Tests: \"6204-2RS bearings\" -> RL171482 (not a 6205); '1/2-13 x 2\" grade 8 hex bolts' -> RL165435 (not grade 5); APX-HF-JIC08-90 -> RL120374 with flag discontinued_replaced; \"Chlorine residual test kit\" -> no match; \"Same grease cartridges as last order\" -> no match with needs_human_review.
+</pasted_content>
+"
+- assistant_response_summary: "Added match.py (match_row: cross-reference, RL number, earlier-order reference, description with spec tokens + rapidfuzz, not_carried), load_catalog() in catalog.py, tests/test_match.py. Added normalization for plurals, glued HP, hyphenated words, trailing box/case quantities; tightened prefix match to token boundaries; discontinued replacement applied to all methods. Reported remaining gaps (check thickness note, o-ring dash numbers)."
+- files_affected: "quote_desk/match.py, quote_desk/catalog.py, tests/test_match.py"

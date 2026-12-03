@@ -33,3 +33,11 @@ def load_cross_reference(data_dir: Path = DATA_DIR) -> dict[str, list[dict[str, 
 def load_customers(data_dir: Path = DATA_DIR) -> dict[str, dict[str, str]]:
     """Customer rows keyed by customer id."""
     return {row["customer_id"]: row for row in _read_csv(data_dir / "customers.csv")}
+
+
+def load_catalog(data_dir: Path = DATA_DIR) -> dict:
+    """The tables the matcher needs."""
+    return {
+        "products": load_products(data_dir),
+        "cross_reference": load_cross_reference(data_dir),
+    }
