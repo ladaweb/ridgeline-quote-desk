@@ -23,7 +23,7 @@
       "ridgeline_part_number": "RL153354",
       "match_method": "description",
       "confidence": 0.8,
-      "needs_review": false,
+      "needs_review": true,
       "flags": [],
       "note": null
     },
@@ -49,7 +49,7 @@
       "ridgeline_part_number": "RL104165",
       "match_method": "description",
       "confidence": 0.85,
-      "needs_review": false,
+      "needs_review": true,
       "flags": [],
       "note": null
     },

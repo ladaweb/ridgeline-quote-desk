@@ -1,0 +1,51 @@
+{
+  "threshold": 0.9,
+  "extraction_accuracy": 1.0,
+  "match_precision": 1.0,
+  "match_recall": 1.0,
+  "additional_metrics": {
+    "as_written_match_rate": 1.0,
+    "correct_abstentions": 2,
+    "expected_abstentions": 2,
+    "review_rate": 0.1579,
+    "auto_accept_precision": 1.0,
+    "line_count_mismatches": 0,
+    "threshold_sweep": [
+      {
+        "threshold": 0.5,
+        "auto_accepted": 16,
+        "precision": 1.0
+      },
+      {
+        "threshold": 0.6,
+        "auto_accepted": 16,
+        "precision": 1.0
+      },
+      {
+        "threshold": 0.7,
+        "auto_accepted": 16,
+        "precision": 1.0
+      },
+      {
+        "threshold": 0.8,
+        "auto_accepted": 16,
+        "precision": 1.0
+      },
+      {
+        "threshold": 0.85,
+        "auto_accepted": 16,
+        "precision": 1.0
+      },
+      {
+        "threshold": 0.9,
+        "auto_accepted": 16,
+        "precision": 1.0
+      },
+      {
+        "threshold": 0.95,
+        "auto_accepted": 14,
+        "precision": 1.0
+      }
+    ]
+  }
+}

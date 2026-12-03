@@ -89,3 +89,17 @@ No prices anywhere.
 "
 - assistant_response_summary: "Added config.py (REVIEW_THRESHOLD=0.8), run.py (draft_rfq, run, stub/extraction_failed placeholder, summary lines) and tests/test_run.py; 28 tests pass. Verified offline with empty API key, output to scratchpad only; repo outputs/ not yet generated and no live API call made."
 - files_affected: "quote_desk/config.py, quote_desk/run.py, tests/test_run.py"
+
+---
+- timestamp: "2026-12-02T19:15:49-05:00"
+- user_prompt: "<pasted_content>
+Create evaluate.py at the repo root. It is the ONLY code allowed to read data/answer_key. For each answer key (rfq_01, rfq_02, rfq_03), load outputs/<rfq_id>.json and align lines by line number. Compute:
+- extraction_accuracy = lines where quantity AND unit both match / expected lines
+- match_precision = correct part numbers / lines where we predicted a part
+- match_recall = correct part numbers / expected lines with a non-null part
+- additional_metrics: as_written_match_rate (one contains the other, case-insensitive), correct_abstentions (expected null part and we predicted null), review_rate, auto_accept_precision at the current REVIEW_THRESHOLD, line_count_mismatches, and threshold_sweep: for t in [0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95], the number of lines auto-accepted (confidence >= t and no flags) and the precision of those lines.
+Print a readable table, then list every wrong line (rfq, line, expected vs got, confidence). Write evaluation/results.json with keys threshold, extraction_accuracy, match_precision, match_recall (all between 0 and 1) and additional_metrics.
+</pasted_content>
+"
+- assistant_response_summary: "Added evaluate.py (evaluate(), pooled metrics, threshold sweep, wrong-line list, writes evaluation/results.json) and tests/test_evaluate.py with synthetic data; 29 tests pass. Ran it on existing outputs: extraction_accuracy, match_precision, match_recall 1.0, review_rate 0.1579, no wrong lines; noted caveats on small tuned-on sample."
+- files_affected: "evaluate.py, tests/test_evaluate.py, evaluation/results.json"
