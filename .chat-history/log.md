@@ -103,3 +103,16 @@ Print a readable table, then list every wrong line (rfq, line, expected vs got, 
 "
 - assistant_response_summary: "Added evaluate.py (evaluate(), pooled metrics, threshold sweep, wrong-line list, writes evaluation/results.json) and tests/test_evaluate.py with synthetic data; 29 tests pass. Ran it on existing outputs: extraction_accuracy, match_precision, match_recall 1.0, review_rate 0.1579, no wrong lines; noted caveats on small tuned-on sample."
 - files_affected: "evaluate.py, tests/test_evaluate.py, evaluation/results.json"
+
+---
+- timestamp: "2026-12-02T19:24:34-05:00"
+- user_prompt: "<pasted_content>
+Fill in README.md under the existing headings only. Never add new # or ## headings; use ### for subsections. Keep it short, and use the real numbers from evaluation/results.json.
+- How to Run: create venv, pip install -r requirements.txt, copy .env.example to .env and fill it in, python -m quote_desk.run, python evaluate.py, pytest -q.
+- Approach: tables (PDF/Excel) parsed deterministically by header synonyms; free-text email via Claude with a strict JSON schema and verbatim-source checks; matching order (cross-reference first, then RL number, then spec-token description match); discontinued-part substitution; the one decision that matters most: flag, don't guess. Model provider: Anthropic Claude via the API for this demo; in production run it in a US region (for example Claude on AWS Bedrock, us-east-1) so data stays in the US. The model never sees or generates prices, and nothing is sent to a customer without a person approving it.
+- Evaluation: how each metric is computed, the threshold chosen and why (from the sweep), and how to grow the labeled set from past RFQs and the quotes actually sent.
+- Production: a ```mermaid flowchart: email inbox -> intake and format router -> table extractor / LLM text extractor / vision model (stub today) -> schema validation -> matcher (cross-reference -> RL number -> description) -> draft with confidence -> review queue -> specialist approves -> pricing and stock from existing systems -> quote sent by a person; reviewer corrections -> cross-reference updates and eval set. Then 3-4 short bullets for each: what happens when extraction fails or a new format appears; what to monitor and what triggers an alert; rough cost and latency per RFQ; how reviewer corrections improve the system; what I'd do with two more weeks.
+</pasted_content>
+"
+- assistant_response_summary: "Filled README.md (How to Run, Approach, Evaluation with metrics table and threshold 0.9 rationale from the sweep, Production with mermaid flowchart and bullets); README check passes in check_submission.py. Qualified the never-sees-prices claim, marked cost/latency as estimates and production parts as design."
+- files_affected: "README.md"
