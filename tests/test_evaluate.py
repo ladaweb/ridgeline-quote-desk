@@ -14,7 +14,9 @@ def _got(line, part, confidence, flags=(), quantity=1):
             "needs_review": confidence < 0.8 or bool(flags)}
 
 
-def test_metrics():
+def test_metrics(monkeypatch):
+    # The expected values assume 0.8, whatever config.py currently says.
+    monkeypatch.setattr("evaluate.REVIEW_THRESHOLD", 0.8)
     answers = [{"rfq_id": "r", "lines": [
         _expected(1, "A"), _expected(2, "B"), _expected(3, None), _expected(4, "D")]}]
     outputs = {"r": {"lines": [

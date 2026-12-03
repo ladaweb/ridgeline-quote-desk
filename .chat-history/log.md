@@ -116,3 +116,39 @@ Fill in README.md under the existing headings only. Never add new # or ## headin
 "
 - assistant_response_summary: "Filled README.md (How to Run, Approach, Evaluation with metrics table and threshold 0.9 rationale from the sweep, Production with mermaid flowchart and bullets); README check passes in check_submission.py. Qualified the never-sees-prices claim, marked cost/latency as estimates and production parts as design."
 - files_affected: "README.md"
+
+---
+- timestamp: "2026-12-02T19:37:29-05:00"
+- user_prompt: "<pasted_content>
+_06_messy: 6 lines, 0 auto-accepted, 6 need review
+PS C:\Users\ladad\Documents\ridgeline-quote-desk> pytest -q
+F............................                                                                                                [100%]
+============================================================ FAILURES ============================================================= 
+__________________________________________________________ test_metrics ___________________________________________________________ 
+
+    def test_metrics():
+        answers = [{\"rfq_id\": \"r\", \"lines\": [
+            _expected(1, \"A\"), _expected(2, \"B\"), _expected(3, None), _expected(4, \"D\")]}]
+        outputs = {\"r\": {\"lines\": [
+            _got(1, \"A\", 0.95), _got(2, \"X\", 0.85, quantity=9), _got(3, None, 0.0, [\"not_carried\"])]}}
+
+        results, wrong = evaluate(answers, outputs)
+        extra = results[\"additional_metrics\"]
+
+        assert results[\"extraction_accuracy\"] == 0.5
+        assert results[\"match_precision\"] == 0.5
+        assert results[\"match_recall\"] == 0.3333
+        assert extra[\"correct_abstentions\"] == 1
+        assert extra[\"line_count_mismatches\"] == 1
+>       assert extra[\"auto_accept_precision\"] == 0.5
+E       assert 1.0 == 0.5
+
+tests\test_evaluate.py:31: AssertionError
+===================================================== short test summary info ===================================================== 
+FAILED tests/test_evaluate.py::test_metrics - assert 1.0 == 0.5
+1 failed, 28 passed in 7.38s
+PS C:\Users\ladad\Documents\ridgeline-quote-desk>
+</pasted_content>
+"
+- assistant_response_summary: "test_metrics failed because REVIEW_THRESHOLD is now 0.9 and the test assumed 0.8. Pinned the threshold with monkeypatch in tests/test_evaluate.py; reran pytest."
+- files_affected: "tests/test_evaluate.py"
